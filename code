@@ -1,0 +1,68 @@
+# ATM Withdrawal System - Student: Raj Rao
+class InsufficientFundsError(Exception):
+    pass
+
+class ATM:
+    DAILY_LIMIT = 20000
+    def __init__(self, pin, balance):
+        self.__pin = pin
+        self.balance = balance
+        self.attempts = 0
+        self.history = []
+
+    def verify_pin(self, entered):
+        if entered == self.__pin:
+            self.attempts = 0
+            return True
+        self.attempts += 1
+        return False
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("Amount must be greater than zero.")
+        if amount % 100 != 0:
+            raise ValueError("Amount must be a multiple of 100.")
+        if sum(self.history) + amount > self.DAILY_LIMIT:
+            raise ValueError("Daily withdrawal limit exceeded.")
+        if amount > self.balance:
+            raise InsufficientFundsError("Insufficient balance.")
+        self.balance -= amount
+        self.history.append(amount)
+        return self.balance
+
+def login(atm):
+    while atm.attempts < 3:
+        if atm.verify_pin(input("Enter 4-digit PIN: ")):
+            print("Login successful.")
+            return True
+        print(f"Wrong PIN. Attempts left: {3 - atm.attempts}")
+    print("Card blocked. Contact your bank.")
+    return False
+
+def main():
+    atm = ATM("1234", 15000)
+    print("===== WELCOME TO PYTHON BANK ATM =====")
+    if not login(atm):
+        return
+    while True:
+        print("\n1.Withdraw 2.Balance 3.Statement 4.Exit")
+        choice = input("Choose option: ")
+        if choice == "1":
+            try:
+                amt = input("Enter amount: ")
+                left = atm.withdraw(int(amt))
+                print(f"Collect Rs.{amt}. Balance: Rs.{left}")
+            except (ValueError, InsufficientFundsError) as err:
+                print("Error:", err)
+        elif choice == "2":
+            print("Available balance: Rs.", atm.balance)
+        elif choice == "3":
+            print("Withdrawals:", atm.history or "None")
+        elif choice == "4":
+            print("Thank you for banking with us!")
+            break
+        else:
+            print("Invalid option.")
+
+if __name__ == "__main__":
+    main()
